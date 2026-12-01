@@ -6,9 +6,7 @@
 
 <!-- simit:badges:end -->
 
-The bridge between [RON](https://github.com/ron-rs/ron/) and Nix.
-
-A Rust library and Nix flake for bidirectional conversion between RON and Nix expressions. Serialize Rust structs to Nix attribute sets, parse RON strings into Nix, or go the other way with `toRON` / `fromRON` in pure Nix.
+Bidirectional conversion between [RON](https://github.com/ron-rs/ron/) and Nix expressions, as a Rust library and Nix flake. Serialize Rust structs to Nix attribute sets, parse RON strings into Nix, or convert in pure Nix with `toRON` and `fromRON`.
 
 ## Quick start
 
@@ -67,7 +65,7 @@ let nix = ronix::to_nix_module(&config, "services.myapp.settings").unwrap();
 
 ### CLI helpers
 
-Enable the `cli` feature to get a reusable clap argument struct you can embed in your own binary:
+Enable the `cli` feature for a reusable clap argument struct you can embed in your binary:
 
 ```toml
 [dependencies]
@@ -92,7 +90,7 @@ fn main() -> Result<(), ronix::Error> {
 
 ## Nix library
 
-ronix provides a pure-Nix library for converting between Nix values and RON. Add the flake as an input and use the library directly:
+Add the flake as an input to convert between Nix values and RON in pure Nix:
 
 ```nix
 {
@@ -116,16 +114,16 @@ ronix provides a pure-Nix library for converting between Nix values and RON. Add
 
 ### Type constructors
 
-The Nix library uses `mkRON` to represent RON types that have no direct Nix equivalent:
+Use `mkRON` for RON types without a direct Nix equivalent:
 
 ```nix
 { mkRON, ... }: {
-  char   = mkRON.char "A";
-  opt    = mkRON.optional "value";    # Some("value")
-  none   = mkRON.optional null;       # None
-  tuple  = mkRON.tuple [ 1 2 3 ];
-  enum_  = mkRON.enum "Variant" [ ];  # unit variant
-  map    = mkRON.map [ { key = "a"; value = 1; } ];
+  char   = mkRON "char" "A";
+  opt    = mkRON "optional" "value";    # Some("value")
+  none   = mkRON "optional" null;       # None
+  tuple  = mkRON "tuple" [ 1 2 3 ];
+  enum_  = mkRON "enum" "Variant";      # unit variant
+  map    = mkRON "map" [ { key = "a"; value = 1; } ];
 }
 ```
 
@@ -142,7 +140,7 @@ The Nix library uses `mkRON` to represent RON types that have no direct Nix equi
 }
 ```
 
-This generates `/etc/smartcool/config.ron` and a matching systemd service.
+Generates `/etc/smartcool/config.ron` and a matching systemd service.
 
 ## Supported types
 
@@ -151,13 +149,13 @@ This generates `/etc/smartcool/config.ron` and a matching systemd service.
 | `bool` | `true` / `false` |
 | integers | `42`, `-7` |
 | floats | `2.5`, `1.0` |
-| `String` / `&str` | `"hello"` (with proper escaping) |
+| `String` / `&str` | `"hello"` (escaped) |
 | `Vec<T>` / sequences | `[ ... ]` |
 | structs / maps | `{ key = value; ... }` |
 | `Option<T>` | `Some` unwraps, `None` omits the field |
 | `char` | `"c"` |
 
-Nix interpolation syntax (`${...}`) is automatically escaped.
+ronix automatically escapes Nix interpolation syntax (`${...}`).
 
 ## Building with Nix
 
@@ -173,4 +171,4 @@ GitHub Actions runs `nix flake check` (tests, clippy, and fmt) on every push and
 
 ## License
 
-[MIT](LICENSE)
+Dual-licensed under [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE).
