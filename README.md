@@ -130,7 +130,7 @@ Use `mkRON` for RON types without a direct Nix equivalent:
 ### NixOS service helper
 
 ```nix
-{ ronix, ... }: {
+{ pkgs, ronix, ... }: {
   config = ronix.nixosHelpers.mkRonService {
     name = "smartcool";
     package = pkgs.smartcool;
